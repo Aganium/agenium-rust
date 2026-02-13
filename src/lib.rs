@@ -7,6 +7,7 @@
 //! - **client** — `AgentClient` for sending messages to agents.
 //! - **server** — `AgentServer` (axum-based) for receiving messages.
 
+pub mod bug_reporter;
 pub mod card;
 pub mod error;
 pub mod types;

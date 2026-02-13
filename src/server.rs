@@ -187,7 +187,10 @@ async fn handle_frame(
     Json(frame): Json<ProtocolFrame>,
 ) -> impl IntoResponse {
     match (state.handler)(frame).await {
-        Ok(resp) => (StatusCode::OK, Json(serde_json::to_value(resp).unwrap())).into_response(),
+        Ok(resp) => match serde_json::to_value(resp) {
+            Ok(val) => (StatusCode::OK, Json(val)).into_response(),
+            Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({ "error": e.to_string() }))).into_response(),
+        },
         Err(e) => (
             StatusCode::INTERNAL_SERVER_ERROR,
             Json(serde_json::json!({ "error": e.to_string() })),

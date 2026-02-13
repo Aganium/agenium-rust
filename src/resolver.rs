@@ -6,7 +6,7 @@ use crate::error::{AgeniumError, Result};
 use crate::types::DnsResponse;
 
 /// Default DNS server endpoint.
-pub const DEFAULT_DNS_SERVER: &str = "http://185.204.169.26:3000";
+pub const DEFAULT_DNS_SERVER: &str = "https://dns.agenium.net";
 
 /// A cached DNS entry.
 #[derive(Debug, Clone)]
@@ -59,7 +59,15 @@ impl Resolver {
         // Query DNS server.
         let url = format!("{}/resolve/{}", self.dns_server.trim_end_matches('/'), domain);
 
-        let resp = reqwest::get(&url)
+        let client = reqwest::Client::builder()
+            .timeout(std::time::Duration::from_secs(10))
+            .build()
+            .map_err(|e| AgeniumError::ResolutionFailed {
+                domain: domain.to_string(),
+                reason: e.to_string(),
+            })?;
+        let resp = client.get(&url)
+            .send()
             .await
             .map_err(|e| AgeniumError::ResolutionFailed {
                 domain: domain.to_string(),

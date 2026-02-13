@@ -20,7 +20,10 @@ impl AgentClient {
     pub fn new(identity: impl Into<String>) -> Self {
         Self {
             resolver: Resolver::default(),
-            http: reqwest::Client::new(),
+            http: reqwest::Client::builder()
+                .timeout(std::time::Duration::from_secs(30))
+                .build()
+                .expect("failed to build HTTP client"),
             identity: identity.into(),
         }
     }

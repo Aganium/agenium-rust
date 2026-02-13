@@ -30,7 +30,10 @@ impl Registrar {
             "endpoint": endpoint,
         });
 
-        let client = reqwest::Client::new();
+        let client = reqwest::Client::builder()
+            .timeout(std::time::Duration::from_secs(10))
+            .build()
+            .map_err(|e| AgeniumError::RegistrationFailed(e.to_string()))?;
         let resp = client
             .post(&url)
             .header("Authorization", format!("Bearer {}", self.api_key))
